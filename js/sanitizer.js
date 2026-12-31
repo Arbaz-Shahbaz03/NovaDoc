@@ -83,6 +83,7 @@
   const LENGTH = /^-?\d{1,4}(\.\d+)?(px|pt|em|rem|%)$/;
 
   // Every allowed CSS property and the only values it may have.
+  const decoration = /^(none|underline|line-through|overline|\s)+$/;
   const STYLE_RULES = {
     color: COLOR,
     "background-color": COLOR,
@@ -90,7 +91,9 @@
     "font-size": /^\d{1,3}(\.\d+)?(px|pt|em|rem|%)$/,
     "font-weight": /^(normal|bold|[1-9]00)$/,
     "font-style": /^(normal|italic)$/,
-    "text-decoration": /^(none|underline|line-through|overline|\s)+$/,
+    "text-decoration": decoration,
+    "text-decoration-line": decoration,
+    "vertical-align": /^(super|sub|baseline)$/,
     "text-align": /^(left|right|center|justify)$/,
     "line-height": /^(\d{1,2}(\.\d+)?|\d{1,3}(\.\d+)?(px|pt|em|%))$/,
     "margin-left": LENGTH,
@@ -121,7 +124,7 @@
         const property = declaration.slice(0, colon).trim().toLowerCase();
         const value = declaration.slice(colon + 1).trim();
         const rule = STYLE_RULES[property];
-        if (rule && rule.test(value)) kept.push(property + ": " + value);
+        if (rule instanceof RegExp && rule.test(value)) kept.push(property + ": " + value);
       });
     return kept.join("; ");
   }

@@ -60,7 +60,11 @@
   }
   function theme(night) {
     document.documentElement.classList.toggle("night", night);
-    NovaDocStorage.write("night", night);
+    try {
+      NovaDocStorage.write("night", night);
+    } catch {
+      toast("Theme changed for this tab only. Check browser storage.");
+    }
   }
   Object.assign(window, { toast, dlg, pop, theme });
 })();

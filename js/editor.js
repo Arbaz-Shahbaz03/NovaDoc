@@ -523,6 +523,7 @@
     }
     closePopup();
     els.popup.className = "ed-popup ed-popup-" + kind;
+    els.popup.removeAttribute("role");
     els.popup.replaceChildren();
     build(els.popup);
     const rect = anchor.getBoundingClientRect();
@@ -531,10 +532,12 @@
     els.popup.style.top = rect.bottom + 4 + "px";
     anchor.setAttribute("aria-expanded", "true");
     cur.popup = { anchor, kind };
+    if (document.activeElement === anchor) els.popup.querySelector("button")?.focus();
   }
 
   function closePopup() {
     if (!cur.popup) return;
+    if (els.popup.contains(document.activeElement)) cur.popup.anchor.focus();
     els.popup.classList.add("hidden");
     cur.popup.anchor.setAttribute("aria-expanded", "false");
     cur.popup = null;
@@ -1094,6 +1097,17 @@
         closePopup();
       }
       return;
+    }
+    if (cur.dialog) return;
+    if (cur.popup && els.popup.contains(event.target)) {
+      const items = Array.from(els.popup.querySelectorAll("button"));
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        items[(items.indexOf(event.target) + step + items.length) % items.length].focus();
+        return;
+      }
+      if (event.key === "Tab") closePopup();
     }
     if (!isEditorOpen() || !(event.ctrlKey || event.metaKey) || event.altKey) return;
     const key = event.key.toLowerCase();

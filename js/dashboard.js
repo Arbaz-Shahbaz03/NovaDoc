@@ -27,9 +27,9 @@
     return !isOwnedByCurrentUser(doc) && !isTrashed(doc);
   }
 
-  function getVisibleDocuments() {
+  function getVisibleDocuments(all) {
     const query = state.search.trim().toLocaleLowerCase();
-    const docs = getDocuments().filter(function (doc) {
+    const docs = all.filter(function (doc) {
       const trashed = isTrashed(doc);
       if (state.currentView === "my-documents" && (!isOwnedByCurrentUser(doc) || trashed)) return false;
       if (state.currentView === "shared" && !isSharedWithCurrentUser(doc)) return false;
@@ -58,6 +58,7 @@
   function previewMarkup(doc) {
     const page = document.createElement("template");
     page.innerHTML = NovaDocSanitizer.sanitize(doc.html);
+    page.content.querySelectorAll("li, br").forEach((node) => node.after(" "));
     const preview = Array.from(page.content.childNodes, (n) => n.textContent)
       .join(" ")
       .trim()
@@ -69,7 +70,7 @@
       "</strong><p>" +
       escapeHtml(preview || "Blank document") +
       '</p></div><small class="role-chip">' +
-      badge +
+      escapeHtml(badge) +
       "</small>"
     );
   }
@@ -130,7 +131,7 @@
             <div class="doc-card-meta"><span>${timeAgo(modified)}</span><span class="doc-owner"><span class="mini-avatar">${owner === "You" ? "U" : owner.slice(0, 1)}</span>${owner}</span></div>
           </div>
         </button>
-        <span class="list-owner">${owner} · ${doc.role}</span>
+        <span class="list-owner">${owner} · ${escapeHtml(doc.role)}</span>
         <span class="list-date">${formatDate(modified)}</span>
         <div class="card-actions">
           <button class="card-action ${doc.starred ? "starred" : ""}" type="button" ${trashed ? "hidden" : ""} data-action="star" data-id="${id}" aria-label="${starLabel}" title="${starLabel}">${doc.starred ? "★" : "☆"}</button>
@@ -140,8 +141,8 @@
   }
 
   function render() {
-    const docs = getVisibleDocuments();
     const all = getDocuments();
+    const docs = getVisibleDocuments(all);
     const owned = all.filter((doc) => isOwnedByCurrentUser(doc) && !isTrashed(doc));
     const shared = all.filter(isSharedWithCurrentUser);
     const starred = all.filter((doc) => Boolean(doc.starred) && !isTrashed(doc));
@@ -178,7 +179,7 @@
     byId("listViewBtn").setAttribute("aria-pressed", String(state.layout === "list"));
   }
 
-  function setView(view) {
+  function setView(view, resetSearch = false) {
     if (
       !Object.prototype.hasOwnProperty.call(
         {
@@ -192,7 +193,7 @@
       )
     )
       return;
-    if (state.currentView !== view) {
+    if (resetSearch || state.currentView !== view) {
       state.search = "";
       byId("searchInput").value = "";
     }
@@ -330,10 +331,8 @@
   function init() {
     document.querySelector(".brand[href]").addEventListener("click", () => setView("my-documents"));
     bindEvents();
-    render();
   }
 
-  window.render = render;
   window.NovaDocDashboard = Object.freeze({
     render,
     setView,

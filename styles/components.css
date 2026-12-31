@@ -206,6 +206,8 @@
     .nav-item:hover,
     .card-action:hover,
     .ed-menu-btn:hover,
+    .ed-menu-btn[aria-expanded="true"],
+    .ed-btn:hover,
     .ed-tool:hover,
     .ed-popup button:hover,
     .profile-button:hover,
@@ -216,11 +218,12 @@
   background: var(--blue-soft);
   color: var(--blue);
 }
-.night :is(.brand-mark, .new-document, .primary-button, .avatar, .ed-share-btn) {
+.night :is(.brand-mark, .new-document, .primary-button, .avatar, .ed-share-btn, .ed-btn-primary) {
   background: #175fc2;
   color: white;
 }
-.night #dialog :is(.danger, [role="alert"]) {
+.night #dialog :is(.danger, [role="alert"]),
+.night .ed-error {
   color: #ffa8a8;
 }
 @media print {

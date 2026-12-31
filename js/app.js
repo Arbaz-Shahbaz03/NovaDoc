@@ -12,15 +12,16 @@ document.addEventListener("DOMContentLoaded", () => {
     toast("Storage blocked. This tab only keeps temporary changes.");
   }
   window.addEventListener("nova:login", () => {
-    document.querySelector("#searchInput").value = "";
-    document.querySelector("#searchInput").dispatchEvent(new Event("input"));
-    NovaDocDashboard.setView("my-documents");
+    NovaDocDashboard.setView("my-documents", true);
     NovaDocEditor.route();
   });
   window.addEventListener("storage", (e) => {
     if (!NovaAuth.current() || !e.key?.startsWith(store.prefix)) return;
-    NovaDocDashboard.reload();
-    if (e.key.startsWith(store.prefix + "doc.")) NovaDocEditor.sync();
+    const current = NovaDocEditor.getCurrent();
+    if (!current) NovaDocDashboard.reload();
+    else if (e.key === store.prefix + "doc." + current.id ||
+             e.key === store.prefix + "star." + NovaAuth.current() + "." + current.id)
+      NovaDocEditor.sync();
   });
   NovaAuth.start();
 });

@@ -1,0 +1,35 @@
+# Local QA tools, browser profiles and test output
+.qa/
+.playwright/
+.playwright-mcp/
+ms-playwright/
+browser-profiles/
+browser-profile/
+user-data-dir/
+playwright-report/
+blob-report/
+test-results/
+coverage/
+
+# Dependencies, caches and temporary files
+node_modules/
+.cache/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+/tmp/
+/temp/
+
+# Local configuration and operating system metadata
+.env
+.env.*
+!.env.example
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

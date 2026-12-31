@@ -1,37 +1,188 @@
-# NovaDoc | Frontend demonstration
+# NovaDoc
 
-Plain HTML, CSS and JavaScript. No build, npm packages, passwords or API keys required.
+NovaDoc is a university project that brings document management, rich text editing and sharing into one browser workspace. The frontend runs from static files and requires no build step.
 
-## Start locally
+**Demo scope** — Anyone can select a fictional identity. Authentication and synchronization are frontend demonstrations. Collaboration works across tabs in the same browser profile on the same origin. Use sample data only.
 
-Combine the contents of all four PUSH folders at the repository root. The four contributions depend on each other. Open a terminal beside index.html and run one of these commands.
+[Run locally](#run-locally) · [Try collaboration](#collaborate-across-tabs) · [Screenshots](#screenshots) · [Test report](TEST_REPORT.md)
 
-- Windows with Python installed — `py -m http.server 8000 --bind 127.0.0.1`
-- Linux or macOS — `python3 -m http.server 8000 --bind 127.0.0.1`
+## Overview and objectives
 
-Open http://127.0.0.1:8000/ in a recent Chrome or Edge browser. Use the same port and hostname in every tab. VS Code Live Server on localhost is also suitable. Avoid opening index.html by double-clicking. Localhost enables browser locks, clipboard and shared storage.
+The project explores how four independently developed modules can work together. Its objectives are to make documents easy to find and edit, show how access roles affect the interface, and preserve drafts when two people edit the same document.
 
-## Class walkthrough
+## Implemented features
 
-1. Choose Arbaz. Create a document, name it, enter text, select it and apply a font, size, bold and bullets. Wait for the save status and refresh.
-2. Go back. Search by title, try both layouts, sort and star a card. Open ⋮ to rename, duplicate or move it to Trash. In Trash use ⋮ for Restore or Delete forever.
-3. Open Share from an owned document or its card. Invite anosh@example.com as Viewer and copy the link. Invitations are local. The interface sends no messages.
-4. Open a fresh tab in the same browser profile. Paste the link and choose the Google demo account for Anosh. If the tab already has a session, return to the dashboard, switch accounts from the avatar and paste the link again. Verify Shared with Me and View only.
-5. Request edit access. In the owner's tab reopen Share and approve. Edit separate paragraphs in the two tabs. Watch the names, carets and saved changes. Simultaneous incompatible changes create a private recovery copy. Wait for saves before closing tabs.
-6. Change General access to public view or edit. Test a third account, then restrict the link and revoke invitations. Individual roles take precedence over public access. Removing an invitation leaves public access in effect. Return to Private for invite-only access.
-7. Test themes, account switching and sign-out from the avatar. Check 390, 768 and 1366 pixel layouts. Use Tab and Escape in dialogs.
+| Area | Capabilities |
+| --- | --- |
+| Workspace | Grid and list views, title search, sorting, Recent, Starred, Shared with Me and Trash |
+| Documents | Create, rename, duplicate, move to Trash, restore and permanently delete |
+| Editor | Fonts, sizes, colors, highlighting, headings, alignment, lists, links, undo, redo, keyboard shortcuts and word and character counts |
+| Saving and export | Browser autosave, sanitized paste, HTML and plain text downloads, and a print command |
+| Sharing | Owner, Editor and Viewer roles, local invitations, private and public link settings, access requests, approval and removal |
+| Collaboration | Peer names and approximate cursors, saved changes across tabs, merging of independent edits and private recovery copies for conflicts |
+| Appearance | Light and dark themes, responsive navigation and a scrollable formatting toolbar on narrow screens |
 
-## Scope and data
+## Run locally
 
-This is a local UI prototype. Anyone can select a demo identity. Use fictitious data only. No real Google authentication or server-enforced security is present. Data lives under nova.v2 in this browser and origin. Older demo keys are untouched. Clearing site data removes these documents. Private copies, stars and recently opened dates are account-specific. A blocked storage environment only keeps temporary changes in one tab.
+Use Git, Python 3 and a recent desktop browser. The team tested the frontend in Microsoft Edge. No Node.js packages, database or API keys are required to run it.
 
-The storage event syncs saved changes. BroadcastChannel carries approximate peer carets and presence. Browser locks serialize saves where available. Independent text changes can merge. Overlapping text or incompatible structures can create a recovery copy. This is a local demonstration, with no cross-device sync or full collaborative editing engine.
+```sh
+git clone https://github.com/Arbaz-Shahbaz03/NovaDoc.git
+cd NovaDoc
+```
 
-## Integration and next phase
+Before the frontend merge, run `git switch integration` in a fresh clone. If you already have the integrated files, start in the directory containing `index.html`.
 
-- Khubaib owns navigation, previews, account selection and dashboard rendering.
-- Ayesha owns rich text, sanitization, access modes, presence and caret rendering.
-- Anosh owns document actions, permission checks, revisions and storage.
-- Arbaz owns index.html, shared styles, dialogs, sharing, startup and QA.
+**Windows PowerShell**
 
-Use the script order in index.html. Review the four branches together before demonstrating main. The ASP.NET Core phase still needs real Google OpenID Connect, identity-based authorization on every request, server-side sanitization, persistent documents and permissions, share links, and SignalR with conflict handling. Convert synchronous reads and callers to async API calls as part of that phase.
+```powershell
+py -m http.server 8000 --bind 127.0.0.1
+```
+
+**macOS or Linux**
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [NovaDoc on localhost](http://127.0.0.1:8000/). Keep the terminal open during the demo and press `Ctrl+C` there to stop the server. Use the same address in every tab. Changing the hostname or port opens a separate browser storage area.
+
+### Demo accounts
+
+Choose **Try the demo as Arbaz** to start with two sample documents. **Continue with Google (demo)** opens the local account picker. No Google credentials are needed.
+
+| Demo identity | Address | Suggested use |
+| --- | --- | --- |
+| Arbaz | `arbaz@example.com` | Create a document and manage sharing |
+| Ayesha | `ayesha@example.com` | Edit the pre-shared Team Meeting Minutes |
+| Anosh | `anosh@example.com` | Request editing access in the walkthrough |
+| Khubaib | `khubaib@example.com` | Check link access as a third user |
+
+Use the dashboard avatar to switch accounts, change theme or sign out. The account selection survives a refresh in that tab.
+
+### Collaborate across tabs
+
+1. In **tab A**, sign in as Arbaz. Create a document, type two paragraphs and wait for **Saved in this browser**.
+2. Select **Share**, invite `anosh@example.com` as **Viewer** and select **Invite**. Reopen **Share** and select **Copy link**.
+3. Open **tab B** independently in the same browser profile. Paste the copied URL and choose Anosh. If another account is active, switch accounts from the dashboard and paste the link again.
+4. In tab B, confirm **View only**, then choose **Request edit** and **Send request**.
+5. In tab A, reopen **Share** and select **Allow**. Tab B should enter editing mode.
+6. Edit different paragraphs in each tab. Watch the presence indicators and wait for both tabs to show the saved text. Incompatible edits can create a private recovery copy. Compare its contents with the shared document before discarding anything.
+
+## Screenshots
+
+These captures use fictional demo data. The sharing dialog shows the QA server's port. Copy the link from your own running instance for the walkthrough.
+
+### Dashboard
+
+Find documents by title, change the sort order or open a document from its preview.
+
+![NovaDoc dashboard with navigation, document counts and two sample document cards](docs/screenshots/dashboard.png)
+
+### Document editor
+
+![Web Technologies Project open with the formatting toolbar, saved status and word count](docs/screenshots/editor.png)
+
+### Sharing interface
+
+![Share dialog showing a Viewer invitation, the demo owner and private link controls](docs/screenshots/sharing.png)
+
+### Dark mode
+
+![Dark dashboard in list view with owner and last modified columns](docs/screenshots/dark-mode.png)
+
+### Mobile layout
+
+![Editor at 360 pixels wide with compact controls and a full-width document](docs/screenshots/mobile-editor.png)
+
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Interface | HTML5, CSS Grid, Flexbox, media queries and CSS custom properties |
+| Application | Vanilla JavaScript, DOM events, hash routing and a contenteditable document surface |
+| Browser storage | localStorage for documents and preferences, sessionStorage for the active account |
+| Coordination | Storage events for saved changes, BroadcastChannel for presence and Web Locks where available |
+| Quality assurance | Playwright Core and Microsoft Edge, installed separately from the application |
+
+## Architecture
+
+The page loads classic scripts in dependency order. `app.js` starts the session and routes storage events. Document actions check the current role against stored records. The editor sanitizes content and saves revisions through the storage module.
+
+```mermaid
+flowchart TD
+    App["index.html and app.js"] --> Auth["Demo accounts"]
+    Auth --> Session["sessionStorage"]
+    App --> Dashboard["Dashboard"]
+    App --> Editor["Rich text editor"]
+    Dashboard --> Actions["Document actions"]
+    Dashboard --> Sharing["Sharing and access"]
+    Editor --> Sharing
+    Sharing --> Actions
+    Actions --> Store["Storage and revisions"]
+    Editor --> Store
+    Editor --> Clean["HTML sanitizer"]
+    Store --> Clean
+    Store --> Local["localStorage"]
+    Local -->|Storage events| Tabs["Other tabs on this origin"]
+    Editor <-->|Presence and cursors| Bus["BroadcastChannel"]
+    Bus <--> Tabs
+```
+
+### Repository structure
+
+```text
+NovaDoc/
+├── .gitignore
+├── README.md
+├── TEST_REPORT.md
+├── index.html
+├── docs/
+│   └── screenshots/
+│       ├── dashboard.png
+│       ├── dark-mode.png
+│       ├── editor.png
+│       ├── mobile-editor.png
+│       └── sharing.png
+├── js/
+│   ├── app.js
+│   ├── auth.js
+│   ├── collaboration.js
+│   ├── core.js
+│   ├── dashboard.js
+│   ├── documents.js
+│   ├── editor.js
+│   ├── sanitizer.js
+│   ├── sharing.js
+│   ├── storage.js
+│   └── ui.js
+└── styles/
+    ├── components.css
+    ├── dashboard.css
+    ├── editor.css
+    └── main.css
+```
+
+## Team
+
+| Team member | Contribution |
+| --- | --- |
+| Muhammad Khubaib | Dashboard and Navigation |
+| Ayesha Rani | Rich Text Editor and Collaboration |
+| Anosh Dilshad | Document Management and Storage |
+| Arbaz | Sharing, Themes, Application Integration and QA |
+
+## Testing
+
+The [integration and QA report](TEST_REPORT.md#results) records **40 passed, 0 failed, 1 blocked and 3 unimplemented** checks across repository inspection, browser tests and feature review. Browser testing covered six viewport sizes from 360×800 to 1920×1080 in light and dark modes. Print styling and PDF generation were checked. Native printer output remains unverified.
+
+## Current limitations
+
+- Demo identities and access controls are client-side simulations. Invitations send no email. A public link works only where the document is already stored.
+- Clearing site data removes local documents. If storage is blocked, temporary edits disappear on reload. There is no server backup or cross-device synchronization.
+- Collaboration exchanges saved changes and approximate cursor positions. Conflicting edits may require manual reconciliation.
+- Version history, comments and suggestion mode are not implemented. Mobile testing used simulated viewports.
+
+## Future development with ASP.NET Core
+
+The next phase will introduce an ASP.NET Core API with verified identity, server-enforced document permissions, server-side HTML sanitization and durable storage. Planned work includes revocable invitations, asynchronous document APIs and SignalR updates with revision checks and conflict handling across devices.

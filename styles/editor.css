@@ -547,6 +547,7 @@ body.editor-open .dashboard-notice {
   }
   .ed-menubar {
     padding-left: 8px;
+    padding-right: 8px;
   }
   .ed-toolbar {
     margin: 4px 8px 6px;
@@ -561,7 +562,6 @@ body.editor-open .dashboard-notice {
     min-height: 100%;
     padding: 20px 18px 40px;
     box-shadow: none;
-    zoom: 1;
   }
   .ed-content {
     min-height: 60vh;
