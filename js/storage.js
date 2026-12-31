@@ -27,7 +27,32 @@
     }
   }
   const me = () => NovaAuth.current();
-  const raw = (id) => read("doc." + id);
+  function preference(key, fallback) {
+    try {
+      return read(key, fallback);
+    } catch {
+      toast("Could not read a workspace preference. Using the default.");
+      return fallback;
+    }
+  }
+  function raw(id) {
+    try {
+      const doc = read("doc." + id);
+      if (doc === null) return null;
+      const validPerson = (p) =>
+        typeof p?.email === "string" && ["Editor", "Viewer"].includes(p.role);
+      if (
+        doc.id === id && typeof doc.owner === "string" && typeof doc.title === "string" &&
+        typeof doc.html === "string" && Number.isInteger(doc.revision) &&
+        Array.isArray(doc.sharing?.people) && doc.sharing.people.every(validPerson) &&
+        Array.isArray(doc.sharing.requests) && doc.sharing.requests.every(validPerson)
+      ) return doc;
+    } catch {
+      // Leave unreadable records untouched so the other documents remain available.
+    }
+    toast("A document could not be read. Its stored data was left unchanged.");
+    return null;
+  }
   const currentRole = (doc) => {
     if (!doc || !me()) return null;
     if (doc.owner === me()) return "Owner";
@@ -44,8 +69,8 @@
     return {
       ...doc,
       role,
-      starred: read("star." + me() + "." + id, false),
-      opened: read("opened." + me() + "." + id, 0),
+      starred: preference("star." + me() + "." + id, false),
+      opened: preference("opened." + me() + "." + id, 0),
     };
   }
   function load() {
@@ -81,15 +106,18 @@
   }
   function seed() {
     if (read("initialized")) return;
+    const exists = (id) => temporary
+      ? memory.has("doc." + id)
+      : localStorage.getItem(prefix + "doc." + id) !== null;
     const [a, b] = NovaAuth.accounts;
-    if (!raw("welcome"))
+    if (!exists("welcome"))
       createDocument(
         "Web Technologies Project",
         "<h1>NovaDoc</h1><p>Our online document workspace.</p><h2>Next steps</h2><ul><li>Share this draft with the team</li><li>Review the editor together</li></ul>",
         a,
         "welcome",
       );
-    if (!raw("minutes"))
+    if (!exists("minutes"))
       createDocument(
         "Team Meeting Minutes",
         "<h2>Team meeting</h2><p>Review document sharing and test editing in two tabs.</p>",
@@ -97,7 +125,7 @@
         "minutes",
         [{ email: b, role: "Editor" }],
       );
-    if (!raw("outline"))
+    if (!exists("outline"))
       createDocument(
         "Research Outline",
         "<h2>Research outline</h2><p>Compare view and edit permissions.</p>",
@@ -219,6 +247,6 @@
     write,
     temporary,
     prefix,
-    canRequest: (id) => !!raw(id) && !raw(id).trashed,
+    canRequest: (id) => raw(id)?.trashed === false,
   });
 })();
