@@ -1,0 +1,255 @@
+/* Arbaz · application shell, account entry, modals and colour scheme */
+[hidden] {
+  display: none !important;
+}
+#login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: var(--background);
+}
+.login-card,
+#dialog {
+  width: min(100%, 430px);
+  padding: 32px;
+  background: var(--white);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 12px 40px #122a5010;
+}
+.login-card .brand {
+  padding: 0;
+  margin-bottom: 36px;
+}
+.login-card h1 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  margin: 0;
+}
+.login-card p,
+#dialog p,
+#dialog small,
+.login-card small {
+  color: var(--muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.login-card button,
+#dialog button,
+#dialog input,
+#dialog select {
+  background: var(--white);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.login-card button {
+  width: 100%;
+  display: block;
+  margin-top: 12px;
+  height: 44px;
+}
+.login-card small {
+  display: block;
+  margin-top: 22px;
+}
+#dialog .primary-button,
+.login-card .primary-button {
+  color: white;
+  background: #1564cb;
+  border-color: transparent;
+}
+#dialog {
+  width: min(460px, 94vw);
+  max-height: 90dvh;
+  padding: 22px;
+}
+#dialog::backdrop {
+  background: #13234055;
+}
+#dialog header,
+#dialog footer,
+#dialog .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+#dialog header button {
+  font-size: 21px;
+  border: 0;
+  padding: 4px 10px;
+}
+#dialog h2 {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+#dialog h3 {
+  font-size: 14px;
+  margin: 20px 0 8px;
+}
+#dialog label {
+  display: grid;
+  gap: 7px;
+  margin-top: 15px;
+  font-weight: 600;
+}
+#dialog .row {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+#dialog .row span,
+#dialog .row input {
+  min-width: 0;
+  flex: 1;
+}
+#dialog select {
+  max-width: 100%;
+  font-size: 13px;
+}
+#dialog .options {
+  display: grid;
+  gap: 3px;
+  margin-top: 15px;
+}
+#dialog .options button {
+  text-align: left;
+  border: none;
+  overflow-wrap: anywhere;
+}
+#dialog button:hover:not(.primary-button),
+.login-card button:hover:not(.primary-button) {
+  background: var(--blue-soft);
+}
+#dialog footer {
+  justify-content: flex-end;
+}
+#dialog .danger,
+#dialog [role="alert"] {
+  color: #bb3030;
+}
+#notice {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #21262e;
+  color: white;
+  width: max-content;
+  max-width: 90vw;
+  box-shadow: var(--shadow);
+}
+:root.night {
+  color-scheme: dark;
+  --white: #202733;
+  --background: #141a23;
+  --text: #eef3ff;
+  --muted: #bbc4d3;
+  --border: #414958;
+  --blue: #92bcff;
+  --blue-soft: #273c59;
+  --page-bg: #222a36;
+  --page-text: #f2f5fa;
+  --editor-workspace: #10161f;
+  --editor-toolbar: #2e3848;
+}
+.night
+  :is(
+    .profile-button,
+    .search-box,
+    .nav-item,
+    .doc-title,
+    .ed-menu-btn,
+    .ed-tool,
+    .ed-title,
+    .view-toggle,
+    .card-open,
+    .ed-popup button,
+    .icon-button,
+    .list-tools select,
+    .profile-copy strong,
+    .overview-item strong,
+    .doc-card-info,
+    .ed-select,
+    .ed-dialog,
+    .ed-dialog input
+  ) {
+  color: var(--text);
+}
+.night
+  :is(
+    .doc-preview,
+    .search-box,
+    .ed-popup,
+    .ed-dialog,
+    .overview-item,
+    .document-card,
+    .view-switch,
+    .ed-dialog input,
+    .ed-select option,
+    .sort-select
+  ) {
+  background: var(--white);
+  border-color: var(--border);
+}
+.night
+  :is(
+    .nav-item.active,
+    .nav-item:hover,
+    .card-action:hover,
+    .ed-menu-btn:hover,
+    .ed-tool:hover,
+    .ed-popup button:hover,
+    .profile-button:hover,
+    .view-toggle:hover,
+    .ed-icon-btn:hover,
+    .view-toggle.active
+  ) {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.night :is(.brand-mark, .new-document, .primary-button, .avatar, .ed-share-btn) {
+  background: #175fc2;
+  color: white;
+}
+.night #dialog :is(.danger, [role="alert"]) {
+  color: #ffa8a8;
+}
+@media print {
+  #notice,
+  #dialog,
+  #login {
+    display: none !important;
+  }
+}
+.night
+  :is(.sort-control select, .icon-button, .list-head, .topbar, .document-grid.list-mode, .ed-select) {
+  background: var(--white);
+  color: var(--text);
+}
+.night .doc-preview {
+  background: var(--background);
+}
+.night .preview-page {
+  background: #303b4d;
+  color: var(--text);
+}
+.night .ed-tool.active {
+  background: #34537a;
+}
+.night .ed-content [style*="color: #202124"] {
+  color: var(--text) !important;
+}
+@media print {
+  html.night .ed-content * {
+    color: black !important;
+  }
+}
